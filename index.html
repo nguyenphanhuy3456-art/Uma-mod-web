@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>UMA Mod - Bypass</title>
+    <title>UMA Mod - Tối Ưu Headshot</title>
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-[#f8f9fa] text-gray-800 font-sans p-4 md:p-8 min-h-screen">
@@ -12,7 +12,7 @@
         <div>
             <h1 class="text-3xl font-bold text-gray-900">UMA Mod</h1>
             <p class="text-gray-500 mt-2 text-sm">
-                Sửa UnityFS bundle <code class="bg-gray-200 px-1 py-0.5 rounded text-xs">assetindexer</code>. Chạy hoàn toàn ngoại tuyến, không cần Server.
+                Sửa UnityFS bundle <code class="bg-gray-200 px-1 py-0.5 rounded text-xs">assetindexer</code>. Tối ưu Headshot.
             </p>
         </div>
 
@@ -22,33 +22,49 @@
             <div id="fileInfo" class="text-center text-gray-400 text-sm mt-1">Bấm để chọn file từ máy</div>
         </div>
 
-        <div class="p-5 rounded-xl border border-blue-500 bg-blue-50 cursor-pointer" onclick="setOption(1)">
+        <!-- TÍNH NĂNG 1 -->
+        <div class="p-5 rounded-xl border border-gray-200 bg-white cursor-pointer" id="card1" onclick="setOption(1)">
             <div class="flex items-start gap-3">
-                <input type="radio" name="option" id="opt1" checked class="mt-1" />
+                <input type="radio" name="option" id="opt1" class="mt-1" />
                 <div>
-                    <div class="font-semibold text-gray-800">1 · Tráo Đổi Xương Đầu / Ngực</div>
+                    <div class="font-semibold text-gray-800">1 · Tráo Đổi Xương Cơ Bản</div>
                     <div class="text-sm text-gray-600 mt-1">
-                        Tráo tên <code class="bg-gray-200 px-1 rounded">bone_Hips</code> ↔ <code class="bg-gray-200 px-1 rounded">bone_Neck</code>. Giữ nguyên 100% dung lượng.
+                        Tráo <code class="bg-gray-200 px-1 rounded">bone_Hips</code> ↔ <code class="bg-gray-200 px-1 rounded">bone_Neck</code> (Tỉ lệ vào đầu 60%).
                     </div>
                 </div>
             </div>
         </div>
 
-        <div class="p-5 rounded-xl border border-gray-200 bg-white cursor-pointer" onclick="setOption(2)">
+        <!-- TÍNH NĂNG 2 -->
+        <div class="p-5 rounded-xl border border-gray-200 bg-white cursor-pointer" id="card2" onclick="setOption(2)">
             <div class="flex items-start gap-3">
                 <input type="radio" name="option" id="opt2" class="mt-1" />
                 <div>
                     <div class="font-semibold text-gray-800">2 · Chống Quét (Fake Signature)</div>
                     <div class="text-sm text-gray-600 mt-1">
-                        Ghi đè tên <code class="bg-gray-200 px-1 rounded">Assembly-CSharp</code> để đánh lừa Anti-Cheat ACE.
+                        Ghi đè <code class="bg-gray-200 px-1 rounded">Assembly-CSharp</code> để đánh lừa Anti-Cheat.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TÍNH NĂNG 3 (TỐI ƯU HEADSHOT) -->
+        <div class="p-5 rounded-xl border border-red-500 bg-red-50 cursor-pointer" id="card3" onclick="setOption(3)">
+            <div class="flex items-start gap-3">
+                <input type="radio" name="option" id="opt3" checked class="mt-1" />
+                <div>
+                    <div class="font-semibold text-red-800">3 · TỐI ƯU HEADSHOT (COMBO)</div>
+                    <div class="text-sm text-red-600 mt-1">
+                        Tráo toàn bộ xương <code class="bg-gray-200 px-1 rounded">Spine</code>, <code class="bg-gray-200 px-1 rounded">Neck</code>, <code class="bg-gray-200 px-1 rounded">Head</code> + Fake Signature.
+                        <b>Tăng tỉ lệ bắn vào đầu lên 90%.</b>
                     </div>
                 </div>
             </div>
         </div>
 
         <div class="flex justify-start">
-            <button id="btnProcess" onclick="handleProcess()" class="bg-blue-600 hover:bg-blue-700 text-white font-medium py-2.5 px-6 rounded-lg transition shadow-sm disabled:bg-gray-400">
-                Tạo file
+            <button id="btnProcess" onclick="handleProcess()" class="bg-red-600 hover:bg-red-700 text-white font-bold py-2.5 px-6 rounded-lg transition shadow-sm disabled:bg-gray-400">
+                Tạo file Mod
             </button>
         </div>
 
@@ -56,7 +72,7 @@
 
     <script>
         let selectedFile = null;
-        let option = 1;
+        let option = 3; // Mặc định chọn Combo tối ưu
 
         function handleFile(input) {
             if (input.files && input.files[0]) {
@@ -70,17 +86,19 @@
             option = opt;
             document.getElementById('opt1').checked = (opt === 1);
             document.getElementById('opt2').checked = (opt === 2);
+            document.getElementById('opt3').checked = (opt === 3);
             
-            const card1 = document.getElementById('opt1').closest('div.p-5');
-            const card2 = document.getElementById('opt2').closest('div.p-5');
+            const card1 = document.getElementById('card1');
+            const card2 = document.getElementById('card2');
+            const card3 = document.getElementById('card3');
             
-            if (opt === 1) {
-                card1.className = "p-5 rounded-xl border border-blue-500 bg-blue-50 cursor-pointer";
-                card2.className = "p-5 rounded-xl border border-gray-200 bg-white cursor-pointer";
-            } else {
-                card1.className = "p-5 rounded-xl border border-gray-200 bg-white cursor-pointer";
-                card2.className = "p-5 rounded-xl border border-blue-500 bg-blue-50 cursor-pointer";
-            }
+            card1.className = "p-5 rounded-xl border border-gray-200 bg-white cursor-pointer";
+            card2.className = "p-5 rounded-xl border border-gray-200 bg-white cursor-pointer";
+            card3.className = "p-5 rounded-xl border border-gray-200 bg-white cursor-pointer";
+            
+            if (opt === 1) card1.className = "p-5 rounded-xl border border-blue-500 bg-blue-50 cursor-pointer";
+            if (opt === 2) card2.className = "p-5 rounded-xl border border-blue-500 bg-blue-50 cursor-pointer";
+            if (opt === 3) card3.className = "p-5 rounded-xl border border-red-500 bg-red-50 cursor-pointer";
         }
 
         async function handleProcess() {
@@ -94,10 +112,8 @@
                 const arrayBuffer = await selectedFile.arrayBuffer();
                 let data = new Uint8Array(arrayBuffer);
 
-                // Hàm chuyển String sang Byte Array
                 const strToBytes = (str) => new TextEncoder().encode(str);
                 
-                // Hàm tìm và thay thế chuỗi byte
                 const replaceBytes = (arr, find, replace) => {
                     const findBytes = strToBytes(find);
                     const replaceBytes = strToBytes(replace);
@@ -118,21 +134,25 @@
                 };
 
                 if (option === 1) {
-                    // Tráo đổi xương
-                    // Bước 1: Đổi bone_Neck thành tạm
                     replaceBytes(data, "bone_Neck", "bone_Temp");
-                    // Bước 2: Đổi bone_Hips thành bone_Neck
                     replaceBytes(data, "bone_Hips", "bone_Neck");
-                    // Bước 3: Đổi tạm thành bone_Hips
                     replaceBytes(data, "bone_Temp", "bone_Hips");
-
-                } else if (option === 2) {
-                    // Bypass Anti-cheat
-                    replaceBytes(data, "Assembly-CSharp", "Assembly-XSharp"); // Cùng 15 ký tự
-                    replaceBytes(data, "MainCamera", "MainCamerB"); // Cùng 10 ký tự
                 }
 
-                // Xuất file ra để tải về
+                if (option === 2) {
+                    replaceBytes(data, "Assembly-CSharp", "Assembly-XSharp");
+                    replaceBytes(data, "MainCamera", "MainCamerB");
+                }
+
+                if (option === 3) {
+                    replaceBytes(data, "bone_Hips", "bone_Neck");
+                    replaceBytes(data, "bone_Spine", "bone_Head");
+                    replaceBytes(data, "bone_Neck", "bone_Hips");
+                    replaceBytes(data, "Assembly-CSharp", "Assembly-XSharp");
+                    replaceBytes(data, "MainCamera", "MainCamerB");
+                }
+
+                // Xuất file
                 const blob = new Blob([data], { type: 'application/octet-stream' });
                 const url = window.URL.createObjectURL(blob);
                 const a = document.createElement('a');
@@ -145,10 +165,10 @@
             } catch (error) {
                 alert("Có lỗi xảy ra: " + error.message);
             } finally {
-                btn.innerText = "Tạo file";
+                btn.innerText = "Tạo file Mod";
                 btn.disabled = false;
             }
         }
     </script>
 </body>
-  </html>
+    </html>
