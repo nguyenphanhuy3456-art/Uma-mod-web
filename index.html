@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UMA Mod - Bypass</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-[#f8f9fa] text-gray-800 font-sans p-4 md:p-8 min-h-screen">
+    <div class="max-w-3xl mx-auto space-y-6">
+        
+        <div>
+            <h1 class="text-3xl font-bold text-gray-900">UMA Mod</h1>
+            <p class="text-gray-500 mt-2 text-sm">
+                Sửa UnityFS bundle <code class="bg-gray-200 px-1 py-0.5 rounded text-xs">assetindexer</code>. Chạy hoàn toàn ngoại tuyến, không cần Server.
+            </p>
+        </div>
+
+        <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm cursor-pointer hover:bg-gray-50 transition" onclick="document.getElementById('fileInput').click()">
+            <input id="fileInput" type="file" class="hidden" onchange="handleFile(this)" />
+            <div id="fileName" class="text-center font-medium text-gray-700">Chọn file assetindexer</div>
+            <div id="fileInfo" class="text-center text-gray-400 text-sm mt-1">Bấm để chọn file từ máy</div>
+        </div>
+
+        <div class="p-5 rounded-xl border border-blue-500 bg-blue-50 cursor-pointer" onclick="setOption(1)">
+            <div class="flex items-start gap-3">
+                <input type="radio" name="option" id="opt1" checked class="mt-1" />
+                <div>
+                    <div class="font-semibold text-gray-800">1 · Tráo Đổi Xương Đầu / Ngực</div>
+                    <div class="text-sm text-gray-600 mt-1">
+                        Tráo tên <code class="bg-gray-200 px-1 rounded">bone_Hips</code> ↔ <code class="bg-gray-200 px-1 rounded">bone_Neck</code>. Giữ nguyên 100% dung lượng.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="p-5 rounded-xl border border-gray-200 bg-white cursor-pointer" onclick="setOption(2)">
+            <div class="flex items-start gap-3">
+                <input type="radio" name="option" id="opt2" class="mt-1" />
+                <div>
+                    <div class="font-semibold text-gray-800">2 · Chống Quét (Fake Signature)</div>
+                    <div class="text-sm text-gray-600 mt-1">
+                        Ghi đè tên <code class="bg-gray-200 px-1 rounded">Assembly-CSharp</code> để đánh lừa Anti-Cheat ACE.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex justify-start">
+            <button id="btnProcess" onclick="handleProcess()" class="bg-blue-600 hover:bg-blue-700 text-white font-medium py-2.5 px-6 rounded-lg transition shadow-sm disabled:bg-gray-400">
+                Tạo file
+            </button>
+        </div>
+
+    </div>
+
+    <script>
+        let selectedFile = null;
+        let option = 1;
+
+        function handleFile(input) {
+            if (input.files && input.files[0]) {
+                selectedFile = input.files[0];
+                document.getElementById('fileName').innerText = selectedFile.name;
+                document.getElementById('fileInfo').innerText = selectedFile.size + " byte — bấm để chọn file khác";
+            }
+        }
+
+        function setOption(opt) {
+            option = opt;
+            document.getElementById('opt1').checked = (opt === 1);
+            document.getElementById('opt2').checked = (opt === 2);
+            
+            const card1 = document.getElementById('opt1').closest('div.p-5');
+            const card2 = document.getElementById('opt2').closest('div.p-5');
+            
+            if (opt === 1) {
+                card1.className = "p-5 rounded-xl border border-blue-500 bg-blue-50 cursor-pointer";
+                card2.className = "p-5 rounded-xl border border-gray-200 bg-white cursor-pointer";
+            } else {
+                card1.className = "p-5 rounded-xl border border-gray-200 bg-white cursor-pointer";
+                card2.className = "p-5 rounded-xl border border-blue-500 bg-blue-50 cursor-pointer";
+            }
+        }
+
+        async function handleProcess() {
+            if (!selectedFile) return alert("Vui lòng chọn file!");
+            
+            const btn = document.getElementById('btnProcess');
+            btn.innerText = "Đang xử lý...";
+            btn.disabled = true;
+
+            try {
+                const arrayBuffer = await selectedFile.arrayBuffer();
+                let data = new Uint8Array(arrayBuffer);
+
+                // Hàm chuyển String sang Byte Array
+                const strToBytes = (str) => new TextEncoder().encode(str);
+                
+                // Hàm tìm và thay thế chuỗi byte
+                const replaceBytes = (arr, find, replace) => {
+                    const findBytes = strToBytes(find);
+                    const replaceBytes = strToBytes(replace);
+                    if (findBytes.length !== replaceBytes.length) {
+                        throw new Error("Lỗi: Chuỗi thay thế phải cùng độ dài!");
+                    }
+                    for (let i = 0; i <= arr.length - findBytes.length; i++) {
+                        let match = true;
+                        for (let j = 0; j < findBytes.length; j++) {
+                            if (arr[i + j] !== findBytes[j]) { match = false; break; }
+                        }
+                        if (match) {
+                            for (let j = 0; j < replaceBytes.length; j++) {
+                                arr[i + j] = replaceBytes[j];
+                            }
+                        }
+                    }
+                };
+
+                if (option === 1) {
+                    // Tráo đổi xương
+                    // Bước 1: Đổi bone_Neck thành tạm
+                    replaceBytes(data, "bone_Neck", "bone_Temp");
+                    // Bước 2: Đổi bone_Hips thành bone_Neck
+                    replaceBytes(data, "bone_Hips", "bone_Neck");
+                    // Bước 3: Đổi tạm thành bone_Hips
+                    replaceBytes(data, "bone_Temp", "bone_Hips");
+
+                } else if (option === 2) {
+                    // Bypass Anti-cheat
+                    replaceBytes(data, "Assembly-CSharp", "Assembly-XSharp"); // Cùng 15 ký tự
+                    replaceBytes(data, "MainCamera", "MainCamerB"); // Cùng 10 ký tự
+                }
+
+                // Xuất file ra để tải về
+                const blob = new Blob([data], { type: 'application/octet-stream' });
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `modded_${selectedFile.name}`;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+
+            } catch (error) {
+                alert("Có lỗi xảy ra: " + error.message);
+            } finally {
+                btn.innerText = "Tạo file";
+                btn.disabled = false;
+            }
+        }
+    </script>
+</body>
+  </html>
